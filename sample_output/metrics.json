@@ -1,0 +1,60 @@
+{
+  "frames_read": 1502,
+  "frames_processed": 1502,
+  "wall_s": 31.01,
+  "fps": 48.44,
+  "latency_ms_p50": 93.0,
+  "latency_ms_p95": 250.1,
+  "latency_ms_max": 285.1,
+  "fps_by_tenth": [
+    35.98,
+    39.98,
+    35.3,
+    95.15,
+    95.05,
+    53.6,
+    75.66,
+    36.85,
+    43.51,
+    44.77
+  ],
+  "astracount": {
+    "det_cycles": 509,
+    "skipped_frames": 993,
+    "det_skip_pct": 66.1,
+    "mirror_runs": 74,
+    "mirror_skipped": 208,
+    "embed_runs": 12,
+    "embed_reused": 61,
+    "embed_reuse_pct": 83.6,
+    "stage_ms_total": {
+      "motion": 347.97,
+      "detect": 25460.25,
+      "mirror": 2847.05,
+      "track": 25.18,
+      "align_quality": 14.63,
+      "embed": 72.45,
+      "store": 69.54
+    },
+    "stage_pct_of_wall": {
+      "motion": 1.1,
+      "detect": 82.1,
+      "mirror": 9.2,
+      "track": 0.1,
+      "align_quality": 0.0,
+      "embed": 0.2,
+      "store": 0.2
+    },
+    "regimes": {
+      "init": 1,
+      "min_guard": 508,
+      "uncertain_or_new": 270,
+      "adaptive_skip": 485,
+      "calm_empty": 90,
+      "motion_wake": 116,
+      "empty_motion": 13,
+      "active_motion": 13,
+      "stable_tracks": 6
+    }
+  }
+}

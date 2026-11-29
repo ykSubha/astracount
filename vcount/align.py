@@ -52,7 +52,12 @@ def sharpness(aligned):
     return min(1.0, cv2.Laplacian(gray, cv2.CV_64F).var() / SHARP_LAPLACIAN_VAR)
 
 
+def pre_quality(det):
+    """Upper bound on face_quality before warping/sharpness (score, size and frontalness)."""
+    size = min(1.0, det.size / GOOD_FACE_PX)
+    return min(det.score, size, frontalness(det.kps))
+
+
 def face_quality(det, aligned):
     """Lowest of detector score, size, sharpness and frontalness, each in [0, 1]."""
-    size = min(1.0, det.size / GOOD_FACE_PX)
-    return min(det.score, size, sharpness(aligned), frontalness(det.kps))
+    return min(pre_quality(det), sharpness(aligned))

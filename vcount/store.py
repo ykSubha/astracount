@@ -26,11 +26,11 @@ class Store:
         self.out = Path(out_dir)
         self.out.mkdir(parents=True, exist_ok=True)
         self.db = sqlite3.connect(self.out / "visitors.db")
+        # Keep rollback journal in memory so sudden process kills never leave a hot -journal/-wal file
+        # that blocks read-only post-crash inspection (?mode=ro).
+        self.db.execute("PRAGMA journal_mode=MEMORY")
+        self.db.execute("PRAGMA synchronous=NORMAL")
         self.db.executescript(SCHEMA)
-        self._reconcile_jsonl()
-        self.jsonl = open(self.out / "events.jsonl", "a", encoding="utf-8")
-        self.pending_lines = []
-        self.pending_crops = []
 
         self.log = logging.getLogger(f"vcount.{self.out.resolve()}")
         self.log.setLevel(logging.INFO)
@@ -39,32 +39,68 @@ class Store:
         self._handler.setFormatter(logging.Formatter("%(asctime)s %(message)s"))
         self.log.addHandler(self._handler)
 
-    def _reconcile_jsonl(self):
-        """After a crash: drop a torn last line, then re-append lines for committed rows that missed theirs.
-        (Rows are committed before their line is written, so the database is never behind events.jsonl.)"""
+        self._reconcile_outputs()
+        self.jsonl = open(self.out / "events.jsonl", "a", encoding="utf-8")
+        self.pending_lines = []
+
+    def _reconcile_outputs(self):
+        """After a crash: drop any torn last JSONL line, then repair missing JSONL/log entries from DB.
+        (Crops are written atomically before DB commit, and DB commit happens before JSONL/log append.)"""
+        rows = self.db.execute(
+            "SELECT face_id, event, video_time_s, x1, y1, x2, y2, crop FROM events ORDER BY id"
+        ).fetchall()
+
         path = self.out / "events.jsonl"
-        if not path.exists():
-            return
-        lines = []
-        for raw in path.read_text(encoding="utf-8").splitlines(keepends=True):
-            if not raw.endswith("\n"):
-                continue
-            try:
-                lines.append((raw, json.loads(raw)))
-            except json.JSONDecodeError:
-                continue
-        have = Counter((d["face_id"], d["event"], d["video_time_s"]) for _, d in lines)
-        missing = []
-        rows = self.db.execute("SELECT face_id, event, video_time_s, x1, y1, x2, y2, crop FROM events ORDER BY id")
-        for face_id, event, t, x1, y1, x2, y2, crop in rows:
-            if have[(face_id, event, t)] > 0:
-                have[(face_id, event, t)] -= 1
-            else:
-                line = {"face_id": face_id, "event": event, "video_time_s": t, "bbox": [x1, y1, x2, y2], "crop": crop}
-                missing.append(json.dumps(line) + "\n")
-        tmp = path.with_name(path.name + ".tmp")
-        with open(tmp, "w", encoding="utf-8") as f:
-            f.write("".join(raw for raw, _ in lines) + "".join(missing))
+        if path.exists():
+            lines = []
+            for raw in path.read_text(encoding="utf-8", errors="replace").splitlines(keepends=True):
+                if not raw.endswith("\n"):
+                    continue
+                try:
+                    lines.append((raw, json.loads(raw)))
+                except json.JSONDecodeError:
+                    continue
+            have = Counter((d["face_id"], d["event"], d["video_time_s"]) for _, d in lines)
+            missing = []
+            for face_id, event, t, x1, y1, x2, y2, crop in rows:
+                if have[(face_id, event, t)] > 0:
+                    have[(face_id, event, t)] -= 1
+                else:
+                    line = {"face_id": face_id, "event": event, "video_time_s": t, "bbox": [x1, y1, x2, y2], "crop": crop}
+                    missing.append(json.dumps(line) + "\n")
+            if missing or len(lines) != len(path.read_text(encoding="utf-8", errors="replace").splitlines(keepends=True)):
+                tmp = path.with_name(path.name + ".tmp")
+                with open(tmp, "w", encoding="utf-8") as f:
+                    f.write("".join(raw for raw, _ in lines) + "".join(missing))
+                    f.flush()
+                    os.fsync(f.fileno())
+                os.replace(tmp, path)
+        elif rows:
+            tmp = path.with_name(path.name + ".tmp")
+            with open(tmp, "w", encoding="utf-8") as f:
+                for face_id, event, t, x1, y1, x2, y2, crop in rows:
+                    line = {"face_id": face_id, "event": event, "video_time_s": t, "bbox": [x1, y1, x2, y2], "crop": crop}
+                    f.write(json.dumps(line) + "\n")
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp, path)
+
+        if rows:
+            log_path = self.out / "events.log"
+            log_text = log_path.read_text(encoding="utf-8", errors="replace") if log_path.exists() else ""
+            for face_id, event, t, x1, y1, x2, y2, crop in rows:
+                if f"crop={crop}" not in log_text:
+                    self.log.info("t=%.2f %s face_id=%d bbox=%s crop=%s [recovered]", t, event, face_id, [x1, y1, x2, y2], crop)
+            self._handler.flush()
+
+    def _write_crop_atomic(self, path, crop):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        ok, buf = cv2.imencode(".jpg", crop, [cv2.IMWRITE_JPEG_QUALITY, 90])
+        if not ok:
+            raise RuntimeError(f"failed to encode JPEG crop for {path}")
+        tmp = path.with_name(f".{path.name}.tmp")
+        with open(tmp, "wb") as f:
+            f.write(buf.tobytes())
             f.flush()
             os.fsync(f.fileno())
         os.replace(tmp, path)
@@ -87,8 +123,9 @@ class Store:
         folder = "entries" if ev.event == "entry" else "exits"
         rel = f"logs/{folder}/{datetime.now():%Y-%m-%d}/{ev.face_id}_{ev.event}_{t:.2f}.jpg"
         path = self.out / rel
-        path.parent.mkdir(parents=True, exist_ok=True)
-        self.pending_crops.append((path, ev.crop))
+        # Write the crop atomically BEFORE committing the DB row so any kill right after commit
+        # leaves a complete, decodable JPEG referenced by visitors.db.
+        self._write_crop_atomic(path, ev.crop)
 
         self.db.execute(
             "INSERT INTO events(face_id, event, video_time_s, x1, y1, x2, y2, crop, created_at) "
@@ -101,7 +138,7 @@ class Store:
         self.log.info("t=%.2f %s face_id=%d bbox=%s crop=%s", t, ev.event, ev.face_id, bbox, rel)
 
     def flush(self):
-        """Commit this frame's rows, append their events.jsonl lines, then save the crops."""
+        """Commit any pending DB transaction, append events.jsonl lines, and fsync."""
         if self.db.in_transaction:
             self.db.commit()
         if self.pending_lines:
@@ -109,9 +146,7 @@ class Store:
             self.jsonl.flush()
             os.fsync(self.jsonl.fileno())
             self.pending_lines = []
-        for path, crop in self.pending_crops:
-            cv2.imwrite(str(path), crop, [cv2.IMWRITE_JPEG_QUALITY, 90])
-        self.pending_crops = []
+        self._handler.flush()
 
     def close(self):
         self.flush()

@@ -1,5 +1,8 @@
 __pycache__/
 *.pyc
 .venv/
-models/
+.pytest_cache/
 out/
+out_*/
+*.tmp
+start_astracount.bat
