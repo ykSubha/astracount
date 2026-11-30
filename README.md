@@ -2,6 +2,10 @@
 
 Optimised CPU-only unique visitor counter built on top of the Katomaran Visitor Counter starter repo. It preserves the original YOLOv8n-face (`yolov8n-face.onnx`) and InsightFace ArcFace (`w600k_mbf.onnx`) weights, CLI commands (`run.py`, `eval.py`), and `events.jsonl` / `visitors.db` / crop output schemas.
 
+## Demo Video
+
+- Walkthrough & Live Scorecard: https://youtu.be/GgrO_rBBsoE
+
 ## What Was Changed and Why
 
 Profiling the unmodified starter repo on CPU (`record_20250620_190324.mp4` and `video_sample1.mp4`) showed five main issues:
