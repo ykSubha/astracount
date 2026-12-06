@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AstraCount - Adaptive CPU-Optimised Visitor Intelligence</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --panel: #131d31;
+    --panel2: #19253d;
+    --border: #263552;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #34d399;
+    --red: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 22px 24px; max-width: 1280px; margin-inline: auto; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  h1 { margin: 0; font-size: 22px; color: var(--accent); }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  select, .btn { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: var(--panel); color: var(--green); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+  .banner { background: linear-gradient(90deg, rgba(56,189,248,.12), rgba(52,211,153,.10)); border: 1px solid rgba(56,189,248,.35); border-radius: 10px; padding: 11px 14px; margin-bottom: 16px; font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  .val { font-size: 24px; font-weight: 700; margin-top: 4px; color: #f8fafc; }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .two { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 960px) { .two { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; }
+  img.crop { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; border: 1px solid #475569; background: #0f172a; }
+  .tag-entry { color: var(--green); font-weight: 600; }
+  .tag-exit { color: var(--red); font-weight: 600; }
+  .bar-row { margin-bottom: 9px; font-size: 12.5px; }
+  .bar-head { display: flex; justify-content: space-between; margin-bottom: 3px; }
+  .bar-wrap { background: var(--bg); border-radius: 6px; height: 8px; overflow: hidden; }
+  .bar { background: linear-gradient(90deg, #38bdf8, #818cf8); height: 100%; }
+  .visitors-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 10px; }
+  .vcard { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; display: flex; gap: 10px; align-items: center; }
+  .vmeta { font-size: 12px; line-height: 1.5; }
+  .regimes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .rchip { background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 12px; }
+  pre.logbox { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 11.5px; color: #cbd5e1; max-height: 190px; overflow-y: auto; margin: 10px 0 0; white-space: pre-wrap; word-break: break-word; }
+  .spark { width: 100%; height: 95px; margin-top: 8px; display: block; }
+  .footer { margin-top: 20px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <h1>AstraCount - Adaptive CPU-Optimised Visitor Intelligence</h1>
+      <div class="sub">CPU-only YOLOv8n-face + ArcFace pipeline telemetry &middot; <a href="https://github.com/ykSubha/astracount" target="_blank">GitHub Repo</a> &middot; <a href="https://youtu.be/GgrO_rBBsoE" target="_blank">Demo Video</a></div>
+    </div>
+    <div class="controls">
+      <span class="pill"><span class="dot"></span>VERIFIED CPU BENCHMARK</span>
+      <select id="benchSel"></select>
+    </div>
+  </div>
+
+  <div class="banner" id="scoreBanner"></div>
+  <div class="grid" id="kpis"></div>
+
+  <div class="card" style="margin-bottom:16px;">
+    <div class="label">Ablation Study (Sequential CPU-Only Measurements)</div>
+    <div style="overflow-x:auto;margin-top:8px;">
+      <table>
+        <thead><tr><th>Configuration</th><th>FPS</th><th>Speedup</th><th>p50 Latency</th><th>CPU-s</th><th>Peak RAM</th><th>Det Skip</th><th>Embed Reuse</th></tr></thead>
+        <tbody id="ablation"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="two">
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card">
+        <div class="label">Pipeline Stage Breakdown</div>
+        <div id="stages" style="margin-top:10px;"></div>
+      </div>
+      <div class="card">
+        <div class="label">Adaptive Scheduler Regimes &amp; Throughput Across Run</div>
+        <div class="regimes" id="regimes"></div>
+        <svg class="spark" id="fpsChart" viewBox="0 0 360 95" preserveAspectRatio="none"></svg>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card">
+        <div class="label">Sample Output - Registered Visitors (record_20250620_190324.mp4)</div>
+        <div class="visitors-strip" id="visitors"></div>
+      </div>
+      <div class="card">
+        <div class="label">Sample Output - Entry / Exit Events (events.jsonl)</div>
+        <table>
+          <thead><tr><th>Crop</th><th>Face</th><th>Event</th><th>Video Time</th><th>BBox</th></tr></thead>
+          <tbody id="events"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="label">Sample Output - events.log Excerpt</div>
+    <pre class="logbox" id="logtail"></pre>
+  </div>
+
+  <div class="footer">
+    <span>Hosted Telemetry &amp; Benchmark Showcase (run <code>python run.py</code> / <code>python dashboard.py</code> locally for live RTSP/video processing)</span>
+    <span>This project is a part of a hackathon run by <a href="https://katomaran.com" target="_blank">https://katomaran.com</a></span>
+  </div>
+
+<script>
+let DATA = null;
+let currentKey = 'record_20250620_190324.mp4';
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function render() {
+  const b = DATA.benchmarks[currentKey];
+  document.getElementById('scoreBanner').innerHTML =
+    `<span><b>${esc(b.label)}</b>: <b>${b.final_fps} fps</b> (${b.x_real_time}x real time) vs baseline ${b.baseline_fps} fps &rarr; <b>${b.speedup}x speedup</b></span>` +
+    `<span>Output &amp; Crash Checks: <b>PASS</b> (${b.events_count} events, ${b.unique_visitors} visitors)</span>`;
+
+  const kpis = [
+    ['Throughput', `${b.final_fps} fps`, `Baseline: ${b.baseline_fps} fps (${b.speedup}x)`],
+    ['Latency p50', `${b.final_p50_ms} ms`, `Baseline: ${b.baseline_p50_ms} ms`],
+    ['CPU Time', `${b.final_cpu_s} s`, `Baseline: ${b.baseline_cpu_s} s`],
+    ['Peak RAM', `${b.final_ram_mb} MB`, `Baseline: ${b.baseline_ram_mb} MB`],
+    ['Det Skipped', `${b.det_skip_pct}%`, `${b.det_cycles} YOLO cycles`],
+    ['Embed Reused', `${b.embed_reuse_pct}%`, `${b.embed_runs} ArcFace runs`],
+  ];
+  document.getElementById('kpis').innerHTML = kpis.map(([k, v, h]) =>
+    `<div class="card"><div class="label">${k}</div><div class="val">${esc(v)}</div><div class="hint">${esc(h)}</div></div>`
+  ).join('');
+
+  document.getElementById('ablation').innerHTML = b.ablation.map(r =>
+    `<tr><td>${esc(r.name)}</td><td><b>${r.fps}</b></td><td>${esc(r.speedup)}</td><td>${r.p50} ms</td><td>${r.cpu_s} s</td><td>${r.ram} MB</td><td>${esc(r.skip)}</td><td>${esc(r.reuse)}</td></tr>`
+  ).join('');
+
+  document.getElementById('stages').innerHTML = Object.entries(b.stage_pct).map(([name, pct]) =>
+    `<div class="bar-row"><div class="bar-head"><span>${esc(name)}</span><span><b>${pct}%</b> (${b.stage_ms[name]} ms)</span></div>` +
+    `<div class="bar-wrap"><div class="bar" style="width:${Math.min(100, pct)}%"></div></div></div>`
+  ).join('');
+
+  document.getElementById('regimes').innerHTML = Object.entries(b.regimes).map(([k, v]) =>
+    `<span class="rchip">${esc(k)}: <b>${v}</b></span>`
+  ).join('');
+
+  const tenths = b.fps_by_tenth;
+  const mx = Math.max(...tenths, 1);
+  const bw = 360 / tenths.length;
+  document.getElementById('fpsChart').innerHTML = tenths.map((f, i) => {
+    const h = Math.max(4, (f / mx) * 68);
+    const x = i * bw + 3;
+    const y = 78 - h;
+    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(4, bw - 6).toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="#38bdf8" opacity="0.85"></rect>` +
+           `<text x="${(x + (bw - 6)/2).toFixed(1)}" y="91" fill="#94a3b8" font-size="9" text-anchor="middle">${Math.round(f)}</text>`;
+  }).join('');
+
+  document.getElementById('visitors').innerHTML = DATA.sample_visitors.map(v =>
+    `<div class="vcard"><img class="crop" src="${esc(v.entry_crop)}" alt="entry"><img class="crop" src="${esc(v.exit_crop)}" alt="exit">` +
+    `<div class="vmeta"><div><b>Visitor #${v.face_id}</b></div>` +
+    `<div style="color:var(--muted)">In: ${v.first_entry_s.toFixed(2)}s &middot; Out: ${v.last_exit_s.toFixed(2)}s</div>` +
+    `<div style="color:var(--green)">Dwell: ${v.dwell_s.toFixed(2)}s</div></div></div>`
+  ).join('');
+
+  document.getElementById('events').innerHTML = DATA.sample_events.map(e =>
+    `<tr><td><img class="crop" src="${esc(e.crop)}" alt=""></td>` +
+    `<td>#${e.face_id}</td><td class="tag-${e.event}">${esc(e.event)}</td>` +
+    `<td>${e.video_time_s.toFixed(2)}s</td><td>[${e.bbox.join(', ')}]</td></tr>`
+  ).join('');
+
+  document.getElementById('logtail').textContent = DATA.sample_log_tail.join('\n');
+}
+
+fetch('data.json').then(r => r.json()).then(d => {
+  DATA = d;
+  const sel = document.getElementById('benchSel');
+  sel.innerHTML = Object.entries(d.benchmarks).map(([k, v]) =>
+    `<option value="${esc(k)}">${esc(v.label)}</option>`
+  ).join('');
+  sel.addEventListener('change', e => { currentKey = e.target.value; render(); });
+  render();
+});
+</script>
+</body>
+</html>

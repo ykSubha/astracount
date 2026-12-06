@@ -1,0 +1,142 @@
+{
+  "benchmarks": {
+    "record_20250620_190324.mp4": {
+      "label": "record_20250620_190324.mp4 (2688x1520, 60s)",
+      "baseline_fps": 7.61,
+      "final_fps": 49.38,
+      "x_real_time": 1.97,
+      "speedup": 6.49,
+      "baseline_p50_ms": 7108.9,
+      "final_p50_ms": 90.7,
+      "p95_ms": 241.8,
+      "baseline_cpu_s": 1379.1,
+      "final_cpu_s": 169.8,
+      "baseline_ram_mb": 908,
+      "final_ram_mb": 382,
+      "unique_visitors": 3,
+      "events_count": 6,
+      "det_cycles": 509,
+      "det_skip_pct": 66.1,
+      "embed_runs": 12,
+      "embed_reuse_pct": 83.6,
+      "mirror_runs": 74,
+      "mirror_skipped": 208,
+      "fps_by_tenth": [36.7, 39.51, 35.14, 92.46, 92.18, 53.75, 77.19, 38.52, 47.67, 46.79],
+      "stage_pct": {
+        "detect": 83.7,
+        "mirror": 8.5,
+        "motion": 1.3,
+        "store": 0.2,
+        "embed": 0.2,
+        "track": 0.1,
+        "align_quality": 0.1
+      },
+      "stage_ms": {
+        "detect": 25455.0,
+        "mirror": 2596.5,
+        "motion": 391.6,
+        "store": 71.6,
+        "embed": 65.5,
+        "track": 25.0,
+        "align_quality": 15.5
+      },
+      "regimes": {
+        "init": 1,
+        "min_guard": 508,
+        "uncertain_or_new": 270,
+        "adaptive_skip": 485,
+        "calm_empty": 90,
+        "motion_wake": 116,
+        "empty_motion": 13,
+        "active_motion": 13,
+        "stable_tracks": 6
+      },
+      "ablation": [
+        {"name": "1. Unmodified starter", "fps": 7.61, "speedup": "1.00x", "p50": 7108.9, "cpu_s": 1379.1, "ram": 908, "skip": "50.0%", "reuse": "0.0%"},
+        {"name": "2. + Basic CPU fixes (ORT sequential, gallery cap, prefetch=4)", "fps": 21.25, "speedup": "2.79x", "p50": 275.5, "cpu_s": 329.1, "ram": 384, "skip": "50.0%", "reuse": "0.0%"},
+        {"name": "3. + Adaptive scheduler only", "fps": 38.94, "speedup": "5.12x", "p50": 109.2, "cpu_s": 200.6, "ram": 385, "skip": "66.1%", "reuse": "0.0%"},
+        {"name": "4. + Embedding reuse only", "fps": 22.80, "speedup": "3.00x", "p50": 263.4, "cpu_s": 308.5, "ram": 385, "skip": "50.0%", "reuse": "87.2%"},
+        {"name": "5. Combined (pre-MEMORY journal)", "fps": 42.51, "speedup": "5.59x", "p50": 102.0, "cpu_s": 189.3, "ram": 381, "skip": "66.1%", "reuse": "83.6%"},
+        {"name": "6. Final AstraCount (config.json)", "fps": 49.38, "speedup": "6.49x", "p50": 90.7, "cpu_s": 169.8, "ram": 382, "skip": "66.1%", "reuse": "83.6%"}
+      ]
+    },
+    "video_sample1.mp4": {
+      "label": "video_sample1.mp4 (3840x2160 4K, 8s dense)",
+      "baseline_fps": 8.54,
+      "final_fps": 30.14,
+      "x_real_time": 1.01,
+      "speedup": 3.53,
+      "baseline_p50_ms": 5322.7,
+      "final_p50_ms": 161.4,
+      "p95_ms": 197.8,
+      "baseline_cpu_s": 223.7,
+      "final_cpu_s": 59.1,
+      "baseline_ram_mb": 1713,
+      "final_ram_mb": 673,
+      "unique_visitors": 6,
+      "events_count": 12,
+      "det_cycles": 120,
+      "det_skip_pct": 50.0,
+      "embed_runs": 15,
+      "embed_reuse_pct": 31.8,
+      "mirror_runs": 0,
+      "mirror_skipped": 0,
+      "fps_by_tenth": [23.69, 28.76, 30.45, 30.01, 28.76, 33.24, 31.31, 32.19, 31.29, 34.7],
+      "stage_pct": {
+        "detect": 81.6,
+        "align_quality": 3.0,
+        "embed": 1.0,
+        "store": 0.9,
+        "motion": 0.8,
+        "track": 0.3,
+        "mirror": 0.0
+      },
+      "stage_ms": {
+        "detect": 6496.1,
+        "align_quality": 238.1,
+        "embed": 83.4,
+        "store": 69.4,
+        "motion": 59.8,
+        "track": 26.6,
+        "mirror": 0.0
+      },
+      "regimes": {
+        "init": 1,
+        "min_guard": 120,
+        "uncertain_or_new": 119
+      },
+      "ablation": [
+        {"name": "1. Unmodified starter", "fps": 8.54, "speedup": "1.00x", "p50": 5322.7, "cpu_s": 223.7, "ram": 1713, "skip": "50.0%", "reuse": "0.0%"},
+        {"name": "2. + Basic CPU fixes", "fps": 23.72, "speedup": "2.78x", "p50": 191.0, "cpu_s": 68.3, "ram": 671, "skip": "50.0%", "reuse": "0.0%"},
+        {"name": "3. + Adaptive scheduler only", "fps": 24.57, "speedup": "2.88x", "p50": 192.7, "cpu_s": 67.6, "ram": 676, "skip": "50.0%", "reuse": "0.0%"},
+        {"name": "4. + Embedding reuse only", "fps": 24.20, "speedup": "2.83x", "p50": 198.0, "cpu_s": 64.0, "ram": 669, "skip": "50.0%", "reuse": "31.8%"},
+        {"name": "5. Final AstraCount (config.json)", "fps": 30.14, "speedup": "3.53x", "p50": 161.4, "cpu_s": 59.1, "ram": 673, "skip": "50.0%", "reuse": "31.8%"}
+      ]
+    }
+  },
+  "sample_events": [
+    {"face_id": 1, "event": "entry", "video_time_s": 7.55, "bbox": [1678, 10, 1715, 57], "crop": "crops/1_entry_7.55.jpg"},
+    {"face_id": 2, "event": "entry", "video_time_s": 8.03, "bbox": [1503, 0, 1553, 32], "crop": "crops/2_entry_8.03.jpg"},
+    {"face_id": 1, "event": "exit", "video_time_s": 14.34, "bbox": [2635, 947, 2686, 1066], "crop": "crops/1_exit_14.34.jpg"},
+    {"face_id": 2, "event": "exit", "video_time_s": 15.06, "bbox": [2404, 1415, 2577, 1520], "crop": "crops/2_exit_15.06.jpg"},
+    {"face_id": 3, "event": "entry", "video_time_s": 41.46, "bbox": [432, 51, 468, 95], "crop": "crops/3_entry_41.46.jpg"},
+    {"face_id": 3, "event": "exit", "video_time_s": 49.45, "bbox": [0, 729, 40, 852], "crop": "crops/3_exit_49.45.jpg"}
+  ],
+  "sample_visitors": [
+    {"face_id": 1, "first_entry_s": 7.55, "last_exit_s": 14.34, "dwell_s": 6.79, "entry_crop": "crops/1_entry_7.55.jpg", "exit_crop": "crops/1_exit_14.34.jpg"},
+    {"face_id": 2, "first_entry_s": 8.03, "last_exit_s": 15.06, "dwell_s": 7.03, "entry_crop": "crops/2_entry_8.03.jpg", "exit_crop": "crops/2_exit_15.06.jpg"},
+    {"face_id": 3, "first_entry_s": 41.46, "last_exit_s": 49.45, "dwell_s": 7.99, "entry_crop": "crops/3_entry_41.46.jpg", "exit_crop": "crops/3_exit_49.45.jpg"}
+  ],
+  "sample_log_tail": [
+    "2026-11-29 21:20:22,068 t=7.55 tracking start track=4 bbox=[1678, 9, 1714, 57]",
+    "2026-11-29 21:20:24,309 t=10.99 registration face_id=1 track=4 quality=0.59",
+    "2026-11-29 21:20:24,315 t=7.55 entry face_id=1 bbox=[1678, 10, 1715, 57] crop=logs/entries/2026-11-29/1_entry_7.55.jpg",
+    "2026-11-29 21:20:25,818 t=13.30 registration face_id=2 track=5 quality=0.51",
+    "2026-11-29 21:20:25,823 t=8.03 entry face_id=2 bbox=[1503, 0, 1553, 32] crop=logs/entries/2026-11-29/2_entry_8.03.jpg",
+    "2026-11-29 21:20:28,363 t=14.34 exit face_id=1 bbox=[2635, 947, 2686, 1066] crop=logs/exits/2026-11-29/1_exit_14.34.jpg",
+    "2026-11-29 21:20:28,941 t=15.06 exit face_id=2 bbox=[2404, 1415, 2577, 1520] crop=logs/exits/2026-11-29/2_exit_15.06.jpg",
+    "2026-11-29 21:20:38,484 t=43.94 registration face_id=3 track=6 quality=0.50",
+    "2026-11-29 21:20:38,489 t=41.46 entry face_id=3 bbox=[432, 51, 468, 95] crop=logs/entries/2026-11-29/3_entry_41.46.jpg",
+    "2026-11-29 21:20:43,971 t=49.45 exit face_id=3 bbox=[0, 729, 40, 852] crop=logs/exits/2026-11-29/3_exit_49.45.jpg"
+  ]
+}

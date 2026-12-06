@@ -1,4 +1,6 @@
 """Per-frame processing: adaptive detect -> track -> smart recognise/register -> entry/exit events."""
+import json
+import os
 import queue
 import threading
 import time
@@ -269,6 +271,9 @@ def run(pipeline, source, stop):
     frames = Prefetcher(source, depth=depth)
     ended = False
     start = time.perf_counter()
+    last_live = start
+    out_dir = getattr(getattr(pipeline, "store", None), "out", None)
+    live_path = out_dir / "live_status.json" if out_dir is not None else None
     try:
         while not stop.is_set():
             item = frames.get()
@@ -281,9 +286,35 @@ def run(pipeline, source, stop):
             pipeline.process(frame, video_t)
             now = time.perf_counter()
             latencies.append((now - read_t) * 1000.0)
-            done.append(now - start)
+            elapsed = now - start
+            done.append(elapsed)
+            if live_path is not None and (now - last_live) >= 1.0:
+                last_live = now
+                try:
+                    snap = {
+                        "running": True,
+                        "frames_read": source.frames_read,
+                        "frames_processed": len(latencies),
+                        "wall_s": round(elapsed, 2),
+                        "fps": round(len(latencies) / elapsed, 2) if elapsed > 0 else 0.0,
+                        "latency_ms_p50": round(float(np.median(latencies[-50:])), 1),
+                        "active_tracks": len(pipeline.tracker.tracks),
+                        "open_visits": len(pipeline.visits.open),
+                        "regime": pipeline.scheduler.regime,
+                        "astracount": pipeline.profiler.summary(elapsed),
+                    }
+                    tmp = out_dir / "live_status.json.tmp"
+                    tmp.write_text(json.dumps(snap), encoding="utf-8")
+                    os.replace(tmp, live_path)
+                except OSError:
+                    pass
     finally:
         frames.close()
+        if live_path is not None:
+            try:
+                live_path.unlink(missing_ok=True)
+            except OSError:
+                pass
     wall = time.perf_counter() - start
     if ended:
         pipeline.finish()

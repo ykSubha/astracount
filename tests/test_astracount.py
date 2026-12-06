@@ -3,11 +3,13 @@ import json
 import sqlite3
 import threading
 import time
+import urllib.parse
+import urllib.request
 from types import SimpleNamespace
 
 import numpy as np
 
-from dashboard import collect_stats
+from dashboard import ReusableThreadingHTTPServer, collect_stats, make_handler
 from vcount.detector import Detection
 from vcount.recognition import Gallery
 from vcount.scheduler import AdaptiveScheduler
@@ -114,6 +116,24 @@ def test_store_crash_reconciliation_and_dashboard_stats(tmp_path):
 
     stats = collect_stats(tmp_path)
     assert stats["unique_visitors"] == 1 and stats["active_visitors"] == 1 and stats["entries"] == 1
+    assert len(stats["visitors"]) == 1 and stats["visitors"][0]["active"] is True
+
+    srv = ReusableThreadingHTTPServer(("127.0.0.1", 0), make_handler(tmp_path))
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=2) as r:
+            assert r.status == 200 and b"AstraCount" in r.read()
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/stats", timeout=2) as r:
+            data = json.loads(r.read().decode("utf-8"))
+            assert data["unique_visitors"] == 1 and len(data["recent_events"]) == 1
+        crop_rel = urllib.parse.quote(lines[0]["crop"]) if hasattr(urllib, "parse") else lines[0]["crop"]
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/crop?path={crop_rel}", timeout=2) as r:
+            assert r.status == 200 and r.headers.get("Content-Type") == "image/jpeg"
+    finally:
+        srv.shutdown()
+        srv.server_close()
 
 
 def test_live_source_rtsp_reconnect_and_monotonic_pts():
