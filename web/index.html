@@ -6,35 +6,60 @@
 <title>AstraCount - Adaptive CPU-Optimised Visitor Intelligence</title>
 <style>
   :root {
-    --bg: #0b1220;
-    --panel: #131d31;
-    --panel2: #19253d;
-    --border: #263552;
+    --bg: #070d18;
+    --panel: #10192b;
+    --panel2: #162238;
+    --border: #243452;
     --text: #e2e8f0;
     --muted: #94a3b8;
     --accent: #38bdf8;
+    --indigo: #818cf8;
     --green: #34d399;
     --red: #f87171;
+    --amber: #fbbf24;
   }
   * { box-sizing: border-box; }
-  body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 22px 24px; max-width: 1280px; margin-inline: auto; }
+  body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: radial-gradient(circle at top right, #0f203d 0%, var(--bg) 55%); color: var(--text); margin: 0; padding: 20px 24px; max-width: 1320px; margin-inline: auto; }
   a { color: var(--accent); text-decoration: none; }
   a:hover { text-decoration: underline; }
   .topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-  h1 { margin: 0; font-size: 22px; color: var(--accent); }
+  h1 { margin: 0; font-size: 22px; color: var(--accent); letter-spacing: -0.01em; }
   .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
-  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-  select, .btn { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
-  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: var(--panel); color: var(--green); }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-  .banner { background: linear-gradient(90deg, rgba(56,189,248,.12), rgba(52,211,153,.10)); border: 1px solid rgba(56,189,248,.35); border-radius: 10px; padding: 11px 14px; margin-bottom: 16px; font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; margin-bottom: 16px; }
-  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
-  .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  select, button { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; transition: border-color .15s, background .15s; }
+  button:hover, select:hover { border-color: var(--accent); background: var(--panel2); }
+  button.primary { background: rgba(56,189,248,.16); border-color: rgba(56,189,248,.5); color: #e0f2fe; font-weight: 600; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: var(--panel); color: var(--green); }
+  .pill.live { color: var(--green); border-color: rgba(52,211,153,.5); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.85); } }
+  .banner { background: linear-gradient(90deg, rgba(56,189,248,.13), rgba(52,211,153,.10)); border: 1px solid rgba(56,189,248,.35); border-radius: 10px; padding: 11px 14px; margin-bottom: 16px; font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 11px; padding: 14px; }
+  .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; }
   .val { font-size: 24px; font-weight: 700; margin-top: 4px; color: #f8fafc; }
   .hint { color: var(--muted); font-size: 12px; margin-top: 3px; }
-  .two { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; margin-bottom: 16px; }
+  .two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; margin-bottom: 16px; }
   @media (max-width: 960px) { .two { grid-template-columns: 1fr; } }
+
+  /* Interactive Replay Viewport */
+  .viewport-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #050a14; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin-top: 10px; }
+  .viewport-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(56,189,248,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(56,189,248,.05) 1px, transparent 1px); background-size: 40px 40px; }
+  .vp-hud { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; font-size: 11.5px; pointer-events: none; gap: 8px; flex-wrap: wrap; }
+  .hud-tag { background: rgba(7,13,24,.82); border: 1px solid var(--border); padding: 4px 8px; border-radius: 6px; font-family: ui-monospace, SFMono-Regular, monospace; }
+  .bbox { position: absolute; border: 2px solid var(--green); border-radius: 4px; background: rgba(52,211,153,.10); transition: left .18s linear, top .18s linear, width .18s linear, height .18s linear; }
+  .bbox.track-only { border-color: var(--amber); background: rgba(251,191,36,.08); }
+  .bbox-lbl { position: absolute; left: 0; top: -21px; background: var(--green); color: #052e16; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+  .bbox.track-only .bbox-lbl { background: var(--amber); color: #451a03; }
+  .player-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+  input[type=range] { flex: 1; min-width: 160px; accent-color: var(--accent); cursor: pointer; }
+
+  /* Race Bars */
+  .race-row { margin-top: 10px; }
+  .race-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+  .race-track { background: #070d18; border: 1px solid var(--border); border-radius: 999px; height: 14px; overflow: hidden; }
+  .race-fill { height: 100%; width: 0%; transition: width .08s linear; border-radius: 999px; }
+
   table { width: 100%; border-collapse: collapse; font-size: 13px; }
   th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
   th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; }
@@ -44,13 +69,15 @@
   .bar-row { margin-bottom: 9px; font-size: 12.5px; }
   .bar-head { display: flex; justify-content: space-between; margin-bottom: 3px; }
   .bar-wrap { background: var(--bg); border-radius: 6px; height: 8px; overflow: hidden; }
-  .bar { background: linear-gradient(90deg, #38bdf8, #818cf8); height: 100%; }
-  .visitors-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 10px; }
-  .vcard { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; display: flex; gap: 10px; align-items: center; }
+  .bar { background: linear-gradient(90deg, var(--accent), var(--indigo)); height: 100%; transition: width .3s ease; }
+  .visitors-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+  .vcard { background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 10px; display: flex; gap: 10px; align-items: center; transition: border-color .2s, transform .2s; }
+  .vcard.active-now { border-color: var(--green); box-shadow: 0 0 0 1px rgba(52,211,153,.25); transform: translateY(-1px); }
   .vmeta { font-size: 12px; line-height: 1.5; }
   .regimes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-  .rchip { background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 12px; }
-  pre.logbox { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 11.5px; color: #cbd5e1; max-height: 190px; overflow-y: auto; margin: 10px 0 0; white-space: pre-wrap; word-break: break-word; }
+  .rchip { background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 12px; transition: border-color .2s; }
+  .rchip.hot { border-color: var(--accent); color: #f8fafc; }
+  pre.logbox { background: #050a14; border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 11.5px; color: #cbd5e1; max-height: 195px; overflow-y: auto; margin: 10px 0 0; white-space: pre-wrap; word-break: break-word; }
   .spark { width: 100%; height: 95px; margin-top: 8px; display: block; }
   .footer { margin-top: 20px; font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 </style>
@@ -59,24 +86,67 @@
   <div class="topbar">
     <div>
       <h1>AstraCount - Adaptive CPU-Optimised Visitor Intelligence</h1>
-      <div class="sub">CPU-only YOLOv8n-face + ArcFace pipeline telemetry &middot; <a href="https://github.com/ykSubha/astracount" target="_blank">GitHub Repo</a> &middot; <a href="https://youtu.be/GgrO_rBBsoE" target="_blank">Demo Video</a></div>
+      <div class="sub">Interactive Telemetry &amp; Replay &middot; <a href="https://github.com/ykSubha/astracount" target="_blank">GitHub</a> &middot; <a href="https://youtu.be/GgrO_rBBsoE" target="_blank">Demo Video</a></div>
     </div>
     <div class="controls">
-      <span class="pill"><span class="dot"></span>VERIFIED CPU BENCHMARK</span>
+      <span class="pill live" id="modePill"><span class="dot"></span><span id="modeText">INTERACTIVE REPLAY</span></span>
       <select id="benchSel"></select>
+      <button id="localBtn" onclick="toggleLocalBridge()">Connect Local Engine (:8765)</button>
     </div>
   </div>
 
   <div class="banner" id="scoreBanner"></div>
   <div class="grid" id="kpis"></div>
 
-  <div class="card" style="margin-bottom:16px;">
-    <div class="label">Ablation Study (Sequential CPU-Only Measurements)</div>
-    <div style="overflow-x:auto;margin-top:8px;">
-      <table>
-        <thead><tr><th>Configuration</th><th>FPS</th><th>Speedup</th><th>p50 Latency</th><th>CPU-s</th><th>Peak RAM</th><th>Det Skip</th><th>Embed Reuse</th></tr></thead>
-        <tbody id="ablation"></tbody>
-      </table>
+  <!-- Interactive Replay + Speed Race -->
+  <div class="two">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="label">Interactive Event Replay (2688x1520 Real Coordinates)</span>
+        <span class="hint" id="replayStatus" style="margin:0;">Time: 0.00s / 60.00s</span>
+      </div>
+      <div class="viewport-wrap" id="viewport">
+        <div class="viewport-grid"></div>
+        <div class="vp-hud">
+          <span class="hud-tag" id="hudRegime">Regime: calm_empty (skip=6)</span>
+          <span class="hud-tag" id="hudActive">Active Visitors: 0 | Unique: 0</span>
+        </div>
+        <div id="boxesLayer"></div>
+      </div>
+      <div class="player-bar">
+        <button class="primary" id="playBtn" onclick="togglePlay()">Pause</button>
+        <input type="range" id="timeSlider" min="0" max="60" step="0.05" value="0">
+        <select id="speedSel">
+          <option value="1">1x</option>
+          <option value="2" selected>2x</option>
+          <option value="5">5x</option>
+        </select>
+        <button onclick="seekTo(7.4)">Jump to Entry #1</button>
+        <button onclick="seekTo(41.2)">Jump to Entry #3</button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="label">Real-Time Execution Race (Baseline vs AstraCount)</span>
+          <button class="primary" onclick="startRace()">Replay Speed Race</button>
+        </div>
+        <div class="race-row">
+          <div class="race-head"><span>AstraCount (Final)</span><span id="raceFastLbl">0 / 1502 frames</span></div>
+          <div class="race-track"><div class="race-fill" id="raceFast" style="background:linear-gradient(90deg,#34d399,#38bdf8);"></div></div>
+        </div>
+        <div class="race-row">
+          <div class="race-head"><span>Unmodified Baseline</span><span id="raceSlowLbl">0 / 1502 frames</span></div>
+          <div class="race-track"><div class="race-fill" id="raceSlow" style="background:linear-gradient(90deg,#f87171,#fbbf24);"></div></div>
+        </div>
+        <div class="hint" id="raceNote" style="margin-top:8px;">Simulated at true relative FPS ratio (scaled 10x for quick viewing).</div>
+      </div>
+
+      <div class="card">
+        <div class="label">Live Replay - Visitors &amp; Dwell State</div>
+        <div class="visitors-strip" id="visitors"></div>
+      </div>
     </div>
   </div>
 
@@ -87,45 +157,155 @@
         <div id="stages" style="margin-top:10px;"></div>
       </div>
       <div class="card">
-        <div class="label">Adaptive Scheduler Regimes &amp; Throughput Across Run</div>
+        <div class="label">Adaptive Scheduler Regimes &amp; Throughput Profile</div>
         <div class="regimes" id="regimes"></div>
         <svg class="spark" id="fpsChart" viewBox="0 0 360 95" preserveAspectRatio="none"></svg>
       </div>
     </div>
+
     <div style="display:flex;flex-direction:column;gap:16px;">
       <div class="card">
-        <div class="label">Sample Output - Registered Visitors (record_20250620_190324.mp4)</div>
-        <div class="visitors-strip" id="visitors"></div>
-      </div>
-      <div class="card">
-        <div class="label">Sample Output - Entry / Exit Events (events.jsonl)</div>
+        <div class="label">Entry / Exit Events (events.jsonl)</div>
         <table>
           <thead><tr><th>Crop</th><th>Face</th><th>Event</th><th>Video Time</th><th>BBox</th></tr></thead>
           <tbody id="events"></tbody>
         </table>
       </div>
+      <div class="card">
+        <div class="label">Synchronized events.log Stream</div>
+        <pre class="logbox" id="logtail"></pre>
+      </div>
     </div>
   </div>
 
   <div class="card">
-    <div class="label">Sample Output - events.log Excerpt</div>
-    <pre class="logbox" id="logtail"></pre>
+    <div class="label">Ablation Study (Sequential CPU-Only Measurements)</div>
+    <div style="overflow-x:auto;margin-top:8px;">
+      <table>
+        <thead><tr><th>Configuration</th><th>FPS</th><th>Speedup</th><th>p50 Latency</th><th>CPU-s</th><th>Peak RAM</th><th>Det Skip</th><th>Embed Reuse</th></tr></thead>
+        <tbody id="ablation"></tbody>
+      </table>
+    </div>
   </div>
 
   <div class="footer">
-    <span>Hosted Telemetry &amp; Benchmark Showcase (run <code>python run.py</code> / <code>python dashboard.py</code> locally for live RTSP/video processing)</span>
+    <span>Run <code>python start_astracount.bat</code> or <code>python dashboard.py --out out --port 8765</code> locally, then click <b>Connect Local Engine</b> for live RTSP/video streaming.</span>
     <span>This project is a part of a hackathon run by <a href="https://katomaran.com" target="_blank">https://katomaran.com</a></span>
   </div>
 
 <script>
 let DATA = null;
 let currentKey = 'record_20250620_190324.mp4';
+let simTime = 6.5;
+let playing = true;
+let localMode = false;
+let localTimer = null;
+let raceTimer = null;
+
+// Exact recorded trajectories from sample_output/events.jsonl & events.log (2688x1520)
+const TRACK_KEYFRAMES = [
+  { id: 1, label: "Visitor #1", start: 7.55, end: 14.34, reg: 10.99, b0: [1678, 10, 1715, 57], b1: [2635, 947, 2686, 1066], crop: "crops/1_entry_7.55.jpg" },
+  { id: 2, label: "Visitor #2", start: 8.03, end: 15.06, reg: 13.30, b0: [1503, 0, 1553, 32], b1: [2404, 1415, 2577, 1520], crop: "crops/2_entry_8.03.jpg" },
+  { id: 3, label: "Visitor #3", start: 41.46, end: 49.45, reg: 43.94, b0: [432, 51, 468, 95], b1: [0, 729, 40, 852], crop: "crops/3_entry_41.46.jpg" }
+];
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-function render() {
+function interpBox(a, b, f) {
+  return a.map((v, i) => v + (b[i] - v) * f);
+}
+
+function updateReplay() {
+  if (!DATA || localMode) return;
+  document.getElementById('timeSlider').value = simTime.toFixed(2);
+  document.getElementById('replayStatus').textContent = `Time: ${simTime.toFixed(2)}s / 60.00s`;
+
+  const layer = document.getElementById('boxesLayer');
+  const activeTracks = [];
+  let boxesHtml = '';
+
+  for (const tr of TRACK_KEYFRAMES) {
+    if (simTime >= tr.start && simTime <= tr.end) {
+      const f = Math.min(1, Math.max(0, (simTime - tr.start) / (tr.end - tr.start)));
+      const box = interpBox(tr.b0, tr.b1, f);
+      const xPct = (box[0] / 2688) * 100;
+      const yPct = (box[1] / 1520) * 100;
+      const wPct = Math.max(2.5, ((box[2] - box[0]) / 2688) * 100);
+      const hPct = Math.max(4.5, ((box[3] - box[1]) / 1520) * 100);
+      const identified = simTime >= tr.reg;
+      activeTracks.push({ ...tr, identified });
+      boxesHtml += `<div class="bbox ${identified ? '' : 'track-only'}" style="left:${xPct.toFixed(2)}%;top:${yPct.toFixed(2)}%;width:${wPct.toFixed(2)}%;height:${hPct.toFixed(2)}%;">` +
+        `<div class="bbox-lbl">${identified ? tr.label : 'Track (aligning)'}</div></div>`;
+    }
+  }
+  layer.innerHTML = boxesHtml;
+
+  let regime = 'calm_empty (skip=6)';
+  if (activeTracks.some(t => !t.identified)) regime = 'uncertain_or_new (skip=2)';
+  else if (activeTracks.length > 0) regime = 'stable_tracks / active (skip=2..4)';
+  else if ((simTime > 6.8 && simTime < 7.55) || (simTime > 40.8 && simTime < 41.46)) regime = 'motion_wake (skip=2)';
+
+  const uniqueSoFar = TRACK_KEYFRAMES.filter(t => simTime >= t.reg).length;
+  const activeCount = activeTracks.filter(t => t.identified).length;
+  document.getElementById('hudRegime').textContent = `Scheduler: ${regime}`;
+  document.getElementById('hudActive').textContent = `Active: ${activeCount} | Unique Registered: ${uniqueSoFar}`;
+
+  document.getElementById('visitors').innerHTML = DATA.sample_visitors.map(v => {
+    const entered = simTime >= v.first_entry_s;
+    const active = simTime >= v.first_entry_s && simTime <= v.last_exit_s;
+    const left = simTime > v.last_exit_s;
+    const badge = active ? `<span style="color:var(--green);font-weight:700;">In Scene</span>`
+      : left ? `<span style="color:var(--muted);">Exited (${v.dwell_s.toFixed(2)}s)</span>`
+      : `<span style="color:var(--amber);">Pending (${v.first_entry_s.toFixed(2)}s)</span>`;
+    return `<div class="vcard ${active ? 'active-now' : ''}" style="opacity:${entered ? 1 : 0.45}">` +
+      `<img class="crop" src="${esc(v.entry_crop)}" alt="entry">` +
+      `<img class="crop" src="${esc(v.exit_crop)}" alt="exit">` +
+      `<div class="vmeta"><div><b>Visitor #${v.face_id}</b> &middot; ${badge}</div>` +
+      `<div style="color:var(--muted)">In: ${v.first_entry_s.toFixed(2)}s &middot; Out: ${v.last_exit_s.toFixed(2)}s</div></div></div>`;
+  }).join('');
+
+  // Filter log lines up to simTime
+  const visibleLogs = DATA.sample_log_tail.filter(line => {
+    const m = line.match(/t=(\d+\.\d+)/);
+    return !m || parseFloat(m[1]) <= simTime + 3.0;
+  });
+  document.getElementById('logtail').textContent = visibleLogs.join('\n') || 'Waiting for first detection...';
+}
+
+function togglePlay() {
+  playing = !playing;
+  document.getElementById('playBtn').textContent = playing ? 'Pause' : 'Play';
+}
+
+function seekTo(t) {
+  simTime = t;
+  updateReplay();
+}
+
+function startRace() {
+  if (raceTimer) clearInterval(raceTimer);
+  const b = DATA.benchmarks[currentKey];
+  const totalFrames = currentKey.includes('sample1') ? 240 : 1502;
+  let fFast = 0, fSlow = 0;
+  const scale = 10; // 10x accelerated wall-clock visualization
+  const dt = 0.05;
+  raceTimer = setInterval(() => {
+    fFast = Math.min(totalFrames, fFast + b.final_fps * scale * dt);
+    fSlow = Math.min(totalFrames, fSlow + b.baseline_fps * scale * dt);
+    document.getElementById('raceFast').style.width = `${(fFast / totalFrames * 100).toFixed(1)}%`;
+    document.getElementById('raceSlow').style.width = `${(fSlow / totalFrames * 100).toFixed(1)}%`;
+    document.getElementById('raceFastLbl').textContent = `${Math.round(fFast)} / ${totalFrames} frames (${b.final_fps} fps)`;
+    document.getElementById('raceSlowLbl').textContent = `${Math.round(fSlow)} / ${totalFrames} frames (${b.baseline_fps} fps)`;
+    if (fFast >= totalFrames && fSlow >= totalFrames) {
+      clearInterval(raceTimer);
+      document.getElementById('raceNote').textContent = `Finished: AstraCount completed ${b.speedup}x faster (${b.final_fps} vs ${b.baseline_fps} fps).`;
+    }
+  }, 50);
+}
+
+function renderStaticBenchmark() {
   const b = DATA.benchmarks[currentKey];
   document.getElementById('scoreBanner').innerHTML =
     `<span><b>${esc(b.label)}</b>: <b>${b.final_fps} fps</b> (${b.x_real_time}x real time) vs baseline ${b.baseline_fps} fps &rarr; <b>${b.speedup}x speedup</b></span>` +
@@ -167,21 +347,75 @@ function render() {
            `<text x="${(x + (bw - 6)/2).toFixed(1)}" y="91" fill="#94a3b8" font-size="9" text-anchor="middle">${Math.round(f)}</text>`;
   }).join('');
 
-  document.getElementById('visitors').innerHTML = DATA.sample_visitors.map(v =>
-    `<div class="vcard"><img class="crop" src="${esc(v.entry_crop)}" alt="entry"><img class="crop" src="${esc(v.exit_crop)}" alt="exit">` +
-    `<div class="vmeta"><div><b>Visitor #${v.face_id}</b></div>` +
-    `<div style="color:var(--muted)">In: ${v.first_entry_s.toFixed(2)}s &middot; Out: ${v.last_exit_s.toFixed(2)}s</div>` +
-    `<div style="color:var(--green)">Dwell: ${v.dwell_s.toFixed(2)}s</div></div></div>`
-  ).join('');
-
   document.getElementById('events').innerHTML = DATA.sample_events.map(e =>
     `<tr><td><img class="crop" src="${esc(e.crop)}" alt=""></td>` +
     `<td>#${e.face_id}</td><td class="tag-${e.event}">${esc(e.event)}</td>` +
     `<td>${e.video_time_s.toFixed(2)}s</td><td>[${e.bbox.join(', ')}]</td></tr>`
   ).join('');
 
-  document.getElementById('logtail').textContent = DATA.sample_log_tail.join('\n');
+  updateReplay();
+  startRace();
 }
+
+async function pollLocal() {
+  try {
+    const r = await fetch('http://127.0.0.1:8765/api/stats');
+    const d = await r.json();
+    document.getElementById('modeText').textContent = d.mode === 'live' ? `LOCAL LIVE (${d.live_regime || 'running'})` : `LOCAL (${d.dir_name})`;
+    const kpis = [
+      ['Unique Visitors', d.unique_visitors, `${d.active_visitors} in scene`],
+      ['Entries / Exits', `${d.entries} / ${d.exits}`, `Directory: ${d.dir_name}`],
+      ['Throughput', d.fps !== null ? `${d.fps} fps` : 'n/a', d.wall_s !== null ? `Elapsed ${d.wall_s}s` : ''],
+      ['Latency p50', d.p50_ms !== null ? `${d.p50_ms} ms` : 'n/a', d.p95_ms !== null ? `p95: ${d.p95_ms} ms` : ''],
+      ['Det Skipped', d.det_skip_pct !== null ? `${d.det_skip_pct}%` : 'n/a', `${d.det_cycles ?? 0} YOLO cycles`],
+      ['Embed Reused', d.embed_reuse_pct !== null ? `${d.embed_reuse_pct}%` : 'n/a', `${d.embed_runs ?? 0} ArcFace runs`],
+    ];
+    document.getElementById('kpis').innerHTML = kpis.map(([k, v, h]) =>
+      `<div class="card"><div class="label">${k}</div><div class="val">${esc(v)}</div><div class="hint">${esc(h)}</div></div>`
+    ).join('');
+    document.getElementById('events').innerHTML = (d.recent_events || []).map(e =>
+      `<tr><td><img class="crop" src="http://127.0.0.1:8765/crop?path=${encodeURIComponent(e.crop)}&dir=${encodeURIComponent(d.dir_name)}" alt=""></td>` +
+      `<td>#${e.face_id}</td><td class="tag-${e.event}">${esc(e.event)}</td>` +
+      `<td>${Number(e.video_time_s).toFixed(2)}s</td><td>[${e.bbox.join(', ')}]</td></tr>`
+    ).join('');
+    document.getElementById('logtail').textContent = d.log_tail || '';
+  } catch (err) {
+    document.getElementById('modeText').textContent = 'LOCAL UNREACHABLE (start dashboard.py)';
+  }
+}
+
+function toggleLocalBridge() {
+  localMode = !localMode;
+  const btn = document.getElementById('localBtn');
+  if (localMode) {
+    btn.textContent = 'Back to Replay Showcase';
+    btn.classList.add('primary');
+    pollLocal();
+    localTimer = setInterval(pollLocal, 1200);
+  } else {
+    if (localTimer) clearInterval(localTimer);
+    btn.textContent = 'Connect Local Engine (:8765)';
+    btn.classList.remove('primary');
+    document.getElementById('modeText').textContent = 'INTERACTIVE REPLAY';
+    renderStaticBenchmark();
+  }
+}
+
+document.getElementById('timeSlider').addEventListener('input', e => {
+  playing = false;
+  document.getElementById('playBtn').textContent = 'Play';
+  simTime = parseFloat(e.target.value);
+  updateReplay();
+});
+
+setInterval(() => {
+  if (playing && !localMode && DATA) {
+    const spd = parseFloat(document.getElementById('speedSel').value);
+    simTime += 0.1 * spd;
+    if (simTime > 60) simTime = 0;
+    updateReplay();
+  }
+}, 100);
 
 fetch('data.json').then(r => r.json()).then(d => {
   DATA = d;
@@ -189,8 +423,8 @@ fetch('data.json').then(r => r.json()).then(d => {
   sel.innerHTML = Object.entries(d.benchmarks).map(([k, v]) =>
     `<option value="${esc(k)}">${esc(v.label)}</option>`
   ).join('');
-  sel.addEventListener('change', e => { currentKey = e.target.value; render(); });
-  render();
+  sel.addEventListener('change', e => { currentKey = e.target.value; if (!localMode) renderStaticBenchmark(); });
+  renderStaticBenchmark();
 });
 </script>
 </body>
